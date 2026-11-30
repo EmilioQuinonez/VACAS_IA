@@ -267,6 +267,10 @@ En Mac, XGBoost necesita OpenMP: si falla al cargar `libxgboost.dylib`, instala 
 
 El [manual de uso de la interfaz](docs/DEPLOYMENT/Manual_interfaz.md) explica cada campo, cómo leer los resultados, los avisos y errores, y los problemas comunes.
 
+El [video tutorial](docs/DEPLOYMENT/video/tutorial_interfaz.mp4) (3 minutos, sin narración) muestra cómo usarla:
+
+[![Video tutorial de la interfaz](docs/DEPLOYMENT/video/miniatura.png)](docs/DEPLOYMENT/video/tutorial_interfaz.mp4)
+
 ## Preparación para reto de datos.
 
 Para generar la muestra a partir de un dataset integrado existente, sigue los pasos 1 y 2. Primero debes completar la sección **¿Cómo obtener y preparar los datos?** y contar con `Data/dataset_vacas_integrado.csv`, incluidas las variables de clima y las variables derivadas.
@@ -375,6 +379,7 @@ La estructura del repositorio es:
     - [Reporte Evaluation](docs/EVALUATION/Evaluation.pdf): evaluación de resultados frente a los criterios de éxito de negocio, revisión del proceso y decisión.
   - **[`DEPLOYMENT/`](docs/DEPLOYMENT/)** — Fase de *Despliegue*.
     - [Manual de uso de la interfaz](docs/DEPLOYMENT/Manual_interfaz.md).
+    - [`video/`](docs/DEPLOYMENT/video/) — Video tutorial de la interfaz y su miniatura.
   - **[`RETO_DATOS/`](docs/RETO_DATOS/)** — Preparación para el reto de datos.
     - [Reporte del reto de datos](docs/RETO_DATOS/Reporte-RetoDatos.pdf).
   - [`guide_audit_logs.md`](docs/guide_audit_logs.md) y [`data_audit_logs.csv`](docs/data_audit_logs.csv) — Guía y bitácora de auditoría de registros.

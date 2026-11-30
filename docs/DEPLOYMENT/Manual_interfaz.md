@@ -8,6 +8,12 @@ La interfaz permite probar desde el navegador el modelo final del proyecto, **XG
 
 La interfaz no entrena ni modifica el modelo ni los datos: usa el modelo guardado en el repositorio y el dataset integrado que ya está en la computadora.
 
+## Video tutorial
+
+Recorrido de 3 minutos, sin narración, por los pasos principales de este manual:
+
+[![Video tutorial de la interfaz](video/miniatura.png)](video/tutorial_interfaz.mp4)
+
 ## Contenido
 
 1. [Requisitos](#1-requisitos)
