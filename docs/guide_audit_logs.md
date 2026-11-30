@@ -2,6 +2,8 @@
 
 **Archivo que se debe llenar:** [data_audit_logs.csv](data_audit_logs.csv). Este archivo Markdown es únicamente la guía. Los eventos de auditoría se registran en el CSV. Cada fila del CSV representa **un evento real y verificable**.
 
+La bitácora registra exclusivamente acciones sobre el dataset del reto y sus versiones. La creación de datasets para otros proyectos queda fuera de su alcance.
+
 ## Columnas del registro
 
 | Columna | Formato y valores permitidos | Qué registrar |
