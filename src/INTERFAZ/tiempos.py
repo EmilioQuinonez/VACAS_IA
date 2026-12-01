@@ -39,7 +39,7 @@ def load(visits):
     if len(reference) == 1:
         waits[ns.REFERENCE_MACHINE] = waits[reference[0]]
     return {"periodo": [d[:10] for d in record["periodo_test"]], "ordenos": record["ordenos_test"],
-            "resumen": summary, "espera": waits}
+            "resumen": summary, "espera": waits, "maquinas": ns.machines(visits)}
 
 
 def normal_minutes(sessions):
@@ -55,8 +55,8 @@ def normal_minutes(sessions):
 def describe(metrics, sessions, machine, real_row=None):
     """
     Tiempo del ordeño para la respuesta de /api/predecir: lo normal de la vaca, los minutos extra típicos
-    de cada evento y la duración esperada si ocurre, la espera de la máquina de la sesión y, en un ordeño
-    del dataset, lo que duró de verdad.
+    de cada evento y la duración esperada si ocurre, la espera de la máquina de la sesión, la carga de las 3
+    máquinas en test y, en un ordeño del dataset, lo que duró de verdad.
     """
     if metrics is None:
         return None
@@ -74,6 +74,8 @@ def describe(metrics, sessions, machine, real_row=None):
     result = {
         "normal": normal, "ordenos_normales": count, "eventos": events,
         "espera_maquina": None if wait is None else wait["espera_min"],
+        "maquinas": {code: {key: row[key] for key in ("ordenos_por_dia", "ocupacion", "duracion_media_min", "espera_min")}
+                     for code, row in metrics["espera"].items() if code in metrics["maquinas"]},
         "periodo": metrics["periodo"], "ordenos_test": metrics["ordenos"],
     }
     if real_row is not None and pd.notna(real_row["duracion_seg"]):
