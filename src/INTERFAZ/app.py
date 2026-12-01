@@ -6,7 +6,7 @@ una del dataset), y el XGBoost da la probabilidad de cada evento y la variable q
 más aumenta el riesgo, traducida a lenguaje no técnico con qué revisar (traduccion.py). Si existe
 Data/mapa_id_vacas.csv, las vacas y las máquinas se muestran con su nombre real (VMS 1, VMS 2, VMS 3).
 Con src/EVALUATION/metrics/duracion_por_evento.json también dice cuánto se alarga el ordeño si ocurre cada
-evento (tiempos.py).
+evento y la carga de la máquina (tiempos.py), con una ficha de la máquina y una tarjeta de la vaca.
 
 Uso, desde la raíz del repo y después de preparar los datos y src/MODELING/XGBoost/build_history_features.py:
     python src/INTERFAZ/app.py
@@ -26,6 +26,8 @@ import traduccion
 
 PORT = 8000
 CAPTURE_FIELDS = {"temperatura": float, "humedad": float, "horas_thi_alto_24h": float, "numero_ordeno": int}
+# Tarjeta de la vaca en «Resultado»: su estado antes del ordeño, con las unidades del glosario.
+COW_FIELDS = ["dias_en_leche", "dias_en_hato", "estado_numero_de_ordeno", "intervalo_horas", "produccion_previa"]
 state = {}
 lock = threading.Lock()  # Una predicción a la vez: los DataFrames se comparten
 
@@ -175,6 +177,9 @@ def predict():
         "tiempo": times,
         "resultados": traduccion.describe_results(results, state["labels"]),
         "variables": traduccion.session_variables(row, modelos.xgb_dataset.FEATURES, machine, state["labels"]),
+        "ficha_vaca": traduccion.session_variables(row, COW_FIELDS, machine, state["labels"])[1:],
+        "sangre_maquina": traduccion.readable_value("sangre_tasa_maquina_30d", row["sangre_tasa_maquina_30d"],
+                                                    state["labels"]),
     }
 
 
