@@ -267,7 +267,7 @@ En Mac, XGBoost necesita OpenMP: si falla al cargar `libxgboost.dylib`, instala 
 
 El [manual de uso de la interfaz](docs/DEPLOYMENT/Manual_interfaz.md) explica cada campo, cómo leer los resultados, los avisos y errores, y los problemas comunes.
 
-El [video tutorial](docs/DEPLOYMENT/video/tutorial_interfaz.mp4) (3 minutos, sin narración) muestra cómo usarla:
+El [video tutorial](docs/DEPLOYMENT/video/tutorial_interfaz.mp4) (3 minutos y medio, sin narración) muestra cómo usarla:
 
 [![Video tutorial de la interfaz](docs/DEPLOYMENT/video/miniatura.png)](docs/DEPLOYMENT/video/tutorial_interfaz.mp4)
 

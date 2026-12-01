@@ -10,7 +10,7 @@ La interfaz no entrena ni modifica el modelo ni los datos: usa el modelo guardad
 
 ## Video tutorial
 
-Recorrido de 3 minutos, sin narración, por los pasos principales de este manual:
+Recorrido de 3 minutos y medio, sin narración, por los pasos principales de este manual:
 
 [![Video tutorial de la interfaz](video/miniatura.png)](video/tutorial_interfaz.mp4)
 
