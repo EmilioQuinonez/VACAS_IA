@@ -1,0 +1,2 @@
+docs/RETO_CANTORAL/Embedding[[:space:]]Cantoral/*.txt filter=lfs diff=lfs merge=lfs -text
+docs/RETO_CANTORAL/Embedding[[:space:]]Cantoral/*.pkl filter=lfs diff=lfs merge=lfs -text
