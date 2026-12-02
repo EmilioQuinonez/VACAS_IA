@@ -356,28 +356,35 @@ El repositorio concentra el reporte y los entregables de las fases del proyecto.
 La estructura del repositorio es:
 
 - **[`docs/`](docs/)** — Documentación y entregables.
+  - [Reporte final](docs/Reporte%20Final.pdf).
   - **[`BU/`](docs/BU/)** — Fase de *Entendimiento del negocio*.
     - [Reporte Business Understanding](docs/BU/Reportes%20de%20fase%20entendimiento%20del%20negocio.pdf).
     - [Reporte Business Understanding II](docs/BU/Reportes%20de%20fase%20entendimiento%20del%20negocio%20II.pdf): segunda iteración, cambia el criterio de éxito de minería de datos de accuracy a F1.
+    - [Reporte Business Understanding III](docs/BU/Reportes%20de%20fase%20entendimiento%20del%20negocio%20III.pdf): tercera iteración, separa la identificación del factor principal como objetivo de negocio con sus propios criterios de éxito.
     - Memorándum de entendimiento.
     - One Page.
     - WBS y su archivo fuente.
   - **[`DU/`](docs/DU/)** — Fase de *Entendimiento de los datos*
     - [Reporte Data Understanding](docs/DU/Reportes%20de%20fase%20Data%20Understanding.pdf).
     - [Reporte Data Understanding II](docs/DU/Reportes%20de%20fase%20Data%20Understanding%20II.pdf): segunda iteración, con su changelog.
+    - [Reporte Data Understanding III](docs/DU/Reportes%20de%20fase%20Data%20Understanding%20III.pdf): tercera iteración, con su changelog.
     - [Investigación de la fuente de clima](docs/DU/Investigacion_Clima.md).
   - **[`DP/`](docs/DP/)** — Fase de *Preparación de los datos*.
     - [Reporte Data Preparation](docs/DP/Reportes%20de%20fase%20Data%20Preparation.pdf).
     - [Reporte Data Preparation II](docs/DP/Reportes%20de%20fase%20Data%20Preparation%20II.pdf): segunda iteración, con su changelog.
+    - [Reporte Data Preparation III](docs/DP/Reportes%20de%20fase%20Data%20Preparation%20III.pdf): tercera iteración, con su changelog.
   - **[`MODELING/`](docs/MODELING/)** — Fase de *Modelado*.
     - [Reporte Modeling](docs/MODELING/Reportes%20de%20fase%20Modeling.pdf): diseño de pruebas, regresión logística, XGBoost, LSTM y evaluación de los modelos.
     - [Reporte Modeling II](docs/MODELING/Modeling%20II.pdf): segunda iteración, con su changelog, diseño de pruebas y comparación de los modelos.
+    - [Reporte Modeling III](docs/MODELING/Modeling%20III.pdf): tercera iteración, con su changelog.
     - [Anexo I: Regresión logística](docs/MODELING/Anexo%20I%20-%20Regresi%C3%B3n%20logistica.pdf).
     - [Anexo II: XGBoost](docs/MODELING/Anexo%20II%20-%20XGBoost.pdf).
     - [Anexo III: LSTM](docs/MODELING/Anexo%20III%20-%20LSTM.pdf).
   - **[`EVALUATION/`](docs/EVALUATION/)** — Fase de *Evaluación*.
     - [Reporte Evaluation](docs/EVALUATION/Evaluation.pdf): evaluación de resultados frente a los criterios de éxito de negocio, revisión del proceso y decisión.
+    - [Reporte Evaluation II](docs/EVALUATION/Evaluation%20II.pdf): segunda iteración, con su changelog.
   - **[`DEPLOYMENT/`](docs/DEPLOYMENT/)** — Fase de *Despliegue*.
+    - [Reporte Deployment](docs/DEPLOYMENT/Deployment.pdf): planeación de la entrega, plan de monitoreo y mantenimiento.
     - [Manual de uso de la interfaz](docs/DEPLOYMENT/Manual_interfaz.md).
     - [`video/`](docs/DEPLOYMENT/video/) — Video tutorial de la interfaz y su miniatura.
   - **[`RETO_DATOS/`](docs/RETO_DATOS/)** — Preparación para el reto de datos.
