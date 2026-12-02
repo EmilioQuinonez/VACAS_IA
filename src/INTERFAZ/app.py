@@ -119,7 +119,8 @@ def info():
         "maquinas": ns.machines(state["visits"]),
         "eventos": [{"id": event, "nombre": modelos.EVENT_NAMES[event], **traduccion.EVENT_GLOSSARY[event]}
                     for event in modelos.EVENTS],
-        "modelo": {"nombre": model.name, "desempeno": model.performance},
+        "modelo": {"nombre": model.name, "desempeno": model.performance,
+                   "desempeno_de": model.performance_name},
         "linea_base": modelos.baseline(),
         "fecha_maxima": f"{ns.last_date(state['visits']):%Y-%m-%d}",
         "etiquetas": state["labels"],

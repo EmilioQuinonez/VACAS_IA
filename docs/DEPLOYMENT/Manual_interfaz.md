@@ -1,6 +1,6 @@
 # Manual de uso de la interfaz de predicción
 
-La interfaz permite probar desde el navegador el modelo final del proyecto, **XGBoost v5**. Para un ordeño, da:
+La interfaz permite probar desde el navegador el modelo final del proyecto, **XGBoost v6**: los ajustes del XGBoost v5, que se eligió en la evaluación, reentrenados con todos los ordeños. Para un ordeño, da:
 
 - la **probabilidad** de cada uno de los 4 eventos: falla mecánica, salud, conducta y alguna anomalía;
 - si esa probabilidad genera una **alerta**;
@@ -233,7 +233,7 @@ Esta pestaña muestra los valores con los que se predijo el último ordeño, con
 
 ### Desempeño del modelo
 
-Muestra, para cada evento, sus resultados en los datos de prueba (el 15 % más reciente de los ordeños):
+El modelo final (v6) se entrenó con todos los ordeños, así que ya no tiene datos de prueba propios. Como referencia, la pestaña muestra para cada evento los resultados del XGBoost v5, que tiene los mismos ajustes, en los datos de prueba (el 15 % más reciente de los ordeños):
 
 | Métrica | Qué significa |
 |---|---|
