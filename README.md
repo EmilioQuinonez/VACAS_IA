@@ -969,9 +969,10 @@ python3 src/RETO_DATOS/run_pipeline.py
       - [`evaluation.py`](src/MODELING/logistic/evaluation.py) — Selección con validación y evaluación de probabilidades y decisiones binarias.
       - [`plot_results.py`](src/MODELING/logistic/plot_results.py) — Gráficas de evaluación y del avance por iteraciones en [`img/`](src/MODELING/logistic/img/).
       - [`models/`](src/MODELING/logistic/models/) y [`metrics/`](src/MODELING/logistic/metrics/) — Modelos y métricas de cada versión.
-    - **[`XGBoost/`](src/MODELING/XGBoost/)** — XGBoost calibrado por evento (versiones v1–v5; la final es v5).
+    - **[`XGBoost/`](src/MODELING/XGBoost/)** — XGBoost calibrado por evento (versiones v1–v5; la elegida es v5, y el modelo final v6 son sus hiperparámetros reentrenados con todos los ordeños).
+      - [`final.py`](src/MODELING/XGBoost/final.py) — Reentrena v5 con todos los ordeños y guarda el modelo final en [`models/v6/`](src/MODELING/XGBoost/models/v6/). La calibración y el umbral se ajustan en el 15 % más reciente con un modelo igual entrenado sin ese periodo. Es el modelo que usa la interfaz; como no tiene test propio, su referencia de desempeño es el test de v5.
       - [`build_history_features.py`](src/MODELING/XGBoost/build_history_features.py) — Agrega las 21 variables de historial que usa el XGBoost a `Data/dataset_vacas_integrado.csv`.
-      - [`versions.py`](src/MODELING/XGBoost/versions.py) — Hiperparámetros de cada versión; `VERSION` elige cuál corren `main.py` y `plot_results.py`.
+      - [`versions.py`](src/MODELING/XGBoost/versions.py) — Hiperparámetros de cada versión; `VERSION` elige cuál corren `main.py` y `plot_results.py`, y `FINAL_VERSION` es el modelo final de `final.py`.
       - [`main.py`](src/MODELING/XGBoost/main.py) — Entrena, calibra y evalúa la versión elegida y guarda los modelos y las métricas en [`models/<versión>/`](src/MODELING/XGBoost/models/). Usa `dataset.py`, `evaluation.py` y `xgboost_model.py`.
       - [`random_search.py`](src/MODELING/XGBoost/random_search.py) — Búsqueda al azar de hiperparámetros, medida solo en train y val; la mejor combinación es v5 (`models/v5/busqueda.csv`).
       - [`evaluation.py`](src/MODELING/XGBoost/evaluation.py) — Umbral de recall, métricas por conjunto y los 3 factores SHAP de cada alerta.

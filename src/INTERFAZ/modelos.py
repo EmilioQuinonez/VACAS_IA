@@ -1,6 +1,7 @@
 """
-Carga el modelo final, la versión del XGBoost de versions.py, y para la última sesión de un historial
-da la probabilidad calibrada de cada evento, si pasa el umbral elegido en val y la variable que más
+Carga el modelo final (FINAL_VERSION de versions.py, reentrenado con todos los ordeños por final.py) y
+para la última sesión de un historial da la probabilidad calibrada de cada evento, si pasa el umbral
+(elegido en el 15 % más reciente de los ordeños) y la variable que más
 aumenta el riesgo, con la misma función que usa el XGBoost para sus alertas de test (TreeSHAP; si
 ninguna variable sube el riesgo, no se da ninguna). Es una asociación, no una causa.
 """
@@ -55,18 +56,21 @@ def performance(f1, recall, precision, brier):
 
 
 class XGBoostModel:
-    name = f"XGBoost {xgb_versions.VERSION}"
+    # Modelo final de final.py: los hiperparámetros de FINAL_BASE reentrenados con todos los ordeños.
+    name = f"XGBoost {xgb_versions.FINAL_VERSION}"
+    # No tiene test independiente: el desempeño que se muestra es el de FINAL_BASE en test.
+    performance_name = f"XGBoost {xgb_versions.FINAL_BASE} en test (referencia del modelo final)"
 
     def __init__(self):
-        metrics = read_json(xgb_versions.MODELS_DIR / "metrics.json")
+        metrics = read_json(xgb_versions.FINAL_DIR / "metrics.json")
         self.models, self.platt, self.thresholds, self.performance = {}, {}, {}, {}
         for event in EVENTS:
             model = XGBClassifier()
-            model.load_model(xgb_versions.MODELS_DIR / f"{event}.json")
+            model.load_model(xgb_versions.FINAL_DIR / f"{event}.json")
             self.models[event] = model
             self.platt[event] = metrics[event]["platt"]
             self.thresholds[event] = metrics[event]["threshold_recall_val"]
-            test = metrics[event]["test"]  # Métricas de test con el umbral elegido en val
+            test = metrics[event]["test"]  # Test de FINAL_BASE, con el umbral que eligió en val
             t = test["threshold_recall"]
             self.performance[event] = performance(t["f1"], t["recall"], t["precision"], test["brier"])
 

@@ -22,6 +22,12 @@ VERSIONS = {
 }
 VERSION = "v5"
 
+# Modelo final: los hiperparámetros de FINAL_BASE reentrenados con todos los ordeños (final.py). No va
+# en VERSIONS para que main.py no lo sobrescriba con la partición 70/15/15.
+FINAL_BASE = "v5"
+FINAL_VERSION = "v6"
+
 BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = BASE_DIR / "models" / VERSION
 FIGURES_DIR = BASE_DIR / "img" / VERSION
+FINAL_DIR = BASE_DIR / "models" / FINAL_VERSION

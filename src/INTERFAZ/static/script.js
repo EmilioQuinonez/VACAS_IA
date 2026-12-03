@@ -150,9 +150,11 @@ function renderPerformance() {
     ? performanceTable("Línea base sin modelo: persistencia", info.linea_base) +
       `<p class="hint">Alerta si el ordeño anterior de la vaca tuvo el evento (src/EVALUATION/lineas_base.py). No da probabilidad, así que no tiene Brier.</p>`
     : "";
-  $("tab-desempeno").innerHTML = `<p class="hint">Métricas en test (el 15 % más reciente de las sesiones). F1, recall y precisión usan el umbral
-    elegido en validación para detectar al menos 80 % de los eventos; Brier mide la calibración de la probabilidad (más bajo es mejor).</p>` +
-    performanceTable(info.modelo.nombre, info.modelo.desempeno) + baseline;
+  $("tab-desempeno").innerHTML = `<p class="hint">${info.modelo.nombre} se reentrenó con todos los ordeños, así que no tiene
+    un periodo de prueba propio. Se muestra como referencia el modelo con los mismos ajustes evaluado en test (el 15 % más reciente
+    de las sesiones). F1, recall y precisión usan el umbral elegido para detectar al menos 80 % de los eventos; Brier mide la
+    calibración de la probabilidad (más bajo es mejor).</p>` +
+    performanceTable(info.modelo.desempeno_de || info.modelo.nombre, info.modelo.desempeno) + baseline;
 }
 
 function renderGlossary() {
