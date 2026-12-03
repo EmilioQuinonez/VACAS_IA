@@ -12,7 +12,7 @@ const byName = (name) => (a, b) => name(a).localeCompare(name(b), "es", {numeric
 // Duraciones en minutos (de tiempos.py) a «5 min 17 s» o «56 s».
 function fmtDur(minutes) {
   const total = Math.round(Math.abs(minutes) * 60), m = Math.floor(total / 60), s = total % 60;
-  return m ? (s ? `${m} min ${s} s` : `${m} min`) : `${s} s`;
+  return m ? (s ? `${m}\u00a0min ${s}\u00a0s` : `${m}\u00a0min`) : `${s}\u00a0s`;
 }
 const fmtExtra = (minutes) => (minutes < 0 ? "−" : "+") + fmtDur(minutes);
 const fmtDate = (s) => { const [d, t] = s.split(" "); const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y} ${t.slice(0, 5)}`; };
@@ -150,9 +150,11 @@ function renderPerformance() {
     ? performanceTable("Línea base sin modelo: persistencia", info.linea_base) +
       `<p class="hint">Alerta si el ordeño anterior de la vaca tuvo el evento (src/EVALUATION/lineas_base.py). No da probabilidad, así que no tiene Brier.</p>`
     : "";
-  $("tab-desempeno").innerHTML = `<p class="hint">Métricas en test (el 15 % más reciente de las sesiones). F1, recall y precisión usan el umbral
-    elegido en validación para detectar al menos 80 % de los eventos; Brier mide la calibración de la probabilidad (más bajo es mejor).</p>` +
-    performanceTable(info.modelo.nombre, info.modelo.desempeno) + baseline;
+  $("tab-desempeno").innerHTML = `<p class="hint">${info.modelo.nombre} se reentrenó con todos los ordeños, así que no tiene
+    un periodo de prueba propio. Se muestra como referencia el modelo con los mismos ajustes evaluado en test (el 15 % más reciente
+    de las sesiones). F1, recall y precisión usan el umbral elegido para detectar al menos 80 % de los eventos; Brier mide la
+    calibración de la probabilidad (más bajo es mejor).</p>` +
+    performanceTable(info.modelo.desempeno_de || info.modelo.nombre, info.modelo.desempeno) + baseline;
 }
 
 function renderGlossary() {
@@ -202,18 +204,20 @@ function whyLine(r, withAction) {
     ${withAction ? `<p class="todo"><b>Qué revisar:</b> ${esc(f.accion)}</p>` : ""}`;
 }
 
-// Franja de veredicto: alerta, vigilar o normal, con los eventos que lo provocan.
+// Franja de veredicto: el estado de «alguna anomalía» (la referencia de toda la página) y, como detalle, los
+// eventos concretos en alerta o vigilar.
 function verdict() {
-  const results = lastResult.resultados, cow = esc(cowName(lastResult.vaca));
-  const named = (state) => eventsFirstAny().filter((e) => stateOf(results[e.id]) === state).map((e) => eventName(e.id).toLowerCase());
-  const alerts = named("alerta"), watch = named("vigilar");
-  const [state, text] = alerts.length ? ["alerta", `Revisar a la vaca ${cow}: alerta en ${esc(joinNames(alerts))}.`]
-    : watch.length ? ["vigilar", `Vigilar a la vaca ${cow}: ${esc(joinNames(watch))} cerca del umbral.`]
-    : ["normal", `Sin alertas: ordeño normal para la vaca ${cow}.`];
-  const main = mainDelayEvent(), t = lastResult.tiempo;
-  const time = main ? `<p class="verdict-time">${ico("reloj")}<span>Si ocurre ${esc(eventName(main).toLowerCase())}, el ordeño
-    tardaría unos <b>${fmtDur(t.eventos[main].extra_mediana)} más</b>${t.normal != null ? ` (${fmtDur(t.normal)} → ${fmtDur(t.eventos[main].esperado)})` : ""}.</span></p>` : "";
-  return `<div class="verdict st-${state}"><span class="verdict-light">${ico(STATES[state].icon)}</span><div><p>${text}</p>${time}</div></div>`;
+  const results = lastResult.resultados, cow = esc(cowName(lastResult.vaca)), state = stateOf(results.alguna_anomalia);
+  const named = (st) => info.eventos.filter((e) => e.id !== "alguna_anomalia" && stateOf(results[e.id]) === st)
+    .map((e) => eventName(e.id).toLowerCase());
+  const detail = [["alerta", "en alerta"], ["vigilar", "para vigilar"]].map(([st, label]) => named(st).length
+    ? `${joinNames(named(st))} ${label}` : "").filter(Boolean).join("; ");
+  const text = {
+    alerta: `Revisar a la vaca ${cow}: alerta de alguna anomalía`,
+    vigilar: `Vigilar a la vaca ${cow}: alguna anomalía cerca del umbral`,
+    normal: `Sin alerta de alguna anomalía: ordeño normal para la vaca ${cow}`,
+  }[state] + (detail ? ` (${esc(detail)}).` : ".");
+  return `<div class="verdict st-${state}"><span class="verdict-light">${ico(STATES[state].icon)}</span><div><p>${text}</p></div></div>`;
 }
 
 // --- Tiempo del ordeño (src/EVALUATION/duracion_por_evento.py): cuánto suele alargarse si ocurre cada evento.
@@ -226,26 +230,84 @@ function delayText(eventId, t = lastResult.tiempo) {
 }
 const delayLine = (eventId) => lastResult.tiempo ? `<p class="delay">${ico("reloj")}<span>${delayText(eventId)}</span></p>` : "";
 
-// El evento que más alarga el ordeño entre los que están en alerta (o, si no hay, en vigilar). Se prefieren
-// los tres eventos concretos; «alguna anomalía» solo si ninguno de ellos está en esa zona.
+// Evento de referencia del tiempo del ordeño: entre los que están en alerta o vigilar (incluida «alguna
+// anomalía»), el que más alarga el ordeño. Si todos están en normal, no hay atraso que mostrar.
 function mainDelayEvent() {
   const r = lastResult.resultados, t = lastResult.tiempo;
   if (!t) return null;
-  for (const state of ["alerta", "vigilar"]) {
-    const ids = info.eventos.filter((e) => e.id !== "alguna_anomalia" && stateOf(r[e.id]) === state).map((e) => e.id);
-    if (ids.length) return ids.sort((a, b) => t.eventos[b].extra_mediana - t.eventos[a].extra_mediana)[0];
-    if (stateOf(r.alguna_anomalia) === state) return "alguna_anomalia";
-  }
-  return null;
+  const flagged = info.eventos.map((e) => e.id).filter((id) => stateOf(r[id]) !== "normal");
+  return flagged.sort((a, b) => t.eventos[b].extra_mediana - t.eventos[a].extra_mediana)[0] ?? null;
 }
 
-// Barras de minutos extra por evento (mediana), lo normal de la vaca, lo que duró de verdad (en un ordeño
-// del dataset) y la espera en la fila de la máquina de la sesión.
+// Reloj corto para la animación: 7.4 min → «7:24».
+const clock = (minutes) => { const total = Math.round(minutes * 60); return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`; };
+const WALK_MS = 5000;  // Duración de la animación
+
+// Línea de tiempo del ordeño: tramo normal de la vaca (azul) y atraso de alguna anomalía (color de su estado),
+// con una vaca que camina encima. Es HTML con tamaños en px (no un SVG que se escala), para que la vaca y los
+// textos midan lo mismo en un teléfono chico y en uno grande. playWalk() la anima; aquí se dibuja vacía.
+function walkLine(normal, extra, state) {
+  const total = normal + extra, mark = 100 * normal / total;
+  const markParts = extra > 0 ? [`<span class="walk-mark" style="left:${mark.toFixed(2)}%"></span>`,
+    `<span class="walk-mark-label" style="right:${(100 - mark).toFixed(2)}%">lo normal: ${clock(normal)}</span>`] : ["", ""];
+  return `<div class="walk st-${state}" data-normal="${normal}" data-extra="${extra}" role="img"
+      aria-label="Ordeño normal de ${clock(normal)}${extra > 0 ? ` más ${fmtDur(extra)} de atraso` : ""}">
+    <div class="walk-stage">
+      <div class="walk-cow" id="walk-cow"><span class="walk-clock" id="walk-clock">0:00</span>
+        <svg class="walk-cow-ico" viewBox="0 -2 64 46" aria-hidden="true"><use href="iconos.svg#vaca-lado"/></svg></div>
+    </div>
+    <div class="walk-track"><span class="walk-normal" id="walk-n"></span>
+      <span class="walk-extra" id="walk-x" style="left:${mark.toFixed(2)}%"></span>${markParts[0]}</div>
+    <div class="walk-axis"><span>0:00</span>${markParts[1]}</div>
+    <button type="button" class="walk-replay" id="walk-replay">${ico("historial")}Repetir</button>
+  </div>`;
+}
+
+// Corre la animación una vez (~5 s): la vaca avanza a lo largo del ordeño y la barra se llena detrás de ella.
+// Con «reducir movimiento» en el sistema se muestra directo el final.
+let walkFrame = null;
+function playWalk() {
+  const el = document.querySelector(".walk");
+  cancelAnimationFrame(walkFrame);
+  if (!el) return;
+  const normal = Number(el.dataset.normal), extra = Number(el.dataset.extra), total = normal + extra;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+  const frame = (now) => {
+    if (!$("walk-n")) return;  // La página se volvió a dibujar a media animación
+    const p = still ? 1 : Math.min(Math.max(now - t0, 0) / WALK_MS, 1), m = total * p;
+    $("walk-n").style.width = `${(100 * Math.min(m, normal) / total).toFixed(2)}%`;
+    $("walk-x").style.width = `${(100 * Math.max(0, m - normal) / total).toFixed(2)}%`;
+    const cow = $("walk-cow");
+    cow.style.left = `max(0px, calc(${(100 * p).toFixed(2)}% - var(--cow)))`;  // El hocico va en el avance
+    cow.style.transform = `translateY(${p < 1 ? (-Math.abs(Math.sin(now / 110)) * 2).toFixed(1) : 0}px)`;
+    $("walk-clock").textContent = clock(m);
+    if (p < 1) walkFrame = requestAnimationFrame(frame);
+  };
+  walkFrame = requestAnimationFrame(frame);
+}
+$("tab-graficas").addEventListener("click", (e) => { if (e.target.closest("#walk-replay")) playWalk(); });
+
+// Tiempo del ordeño, lo primero después del veredicto: en grande, el atraso del evento principal (el que más
+// alarga el ordeño entre los que están en alerta o vigilar) sobre lo normal de la vaca; en chico, los demás.
 function timeSection() {
   const t = lastResult.tiempo, results = lastResult.resultados;
   if (!t) return "";
+  const main = mainDelayEvent(), cow = esc(cowName(lastResult.vaca));
+  let head, walk = "";
+  if (t.normal == null) {
+    head = `La vaca ${cow} no tiene ordeños sin evento antes de esta sesión para saber cuánto dura uno normal.`;
+  } else if (main) {
+    const e = t.eventos[main];
+    head = `Si ocurre <span class="var-link ev-link" tabindex="0" data-ev="${main}" aria-describedby="var-pop">${esc(eventName(main).toLowerCase())}${ico("info", "var-link-ico")}</span>, este ordeño se atrasa <b class="time-extra st-${stateOf(results[main])}">${fmtDur(e.extra_mediana)}</b>
+      <span class="nowrap">(${fmtDur(t.normal)} → ${fmtDur(e.esperado)}).</span>`;
+    walk = walkLine(t.normal, e.extra_mediana, stateOf(results[main]));
+  } else {
+    head = `Se espera un ordeño normal: <b>${fmtDur(t.normal)}</b>, lo que suele durar la vaca ${cow}.`;
+    walk = walkLine(t.normal, 0, "normal");
+  }
+  const others = eventsFirstAny().filter((ev) => ev.id !== main);
   const max = Math.max(...Object.values(t.eventos).map((e) => e.extra_mediana));
-  const rows = eventsFirstAny().map((ev) => {
+  const rows = others.map((ev) => {
     const e = t.eventos[ev.id], state = stateOf(results[ev.id]);
     return `<div class="delay-row st-${state}" tabindex="0" data-event="${ev.id}">
       <span class="delay-name">${eventLabel(ev.id)}</span>
@@ -254,28 +316,67 @@ function timeSection() {
       <span class="delay-state">${state === "normal" ? "" : stateBadge(state)}</span>
     </div>`;
   }).join("");
-  const cow = esc(cowName(lastResult.vaca));
-  const normal = t.normal != null
-    ? `Un ordeño normal de la vaca ${cow} dura <b>${fmtDur(t.normal)}</b> (mediana de sus últimos ${t.ordenos_normales} ordeños sin evento).`
-    : `La vaca ${cow} no tiene ordeños sin evento antes de esta sesión para saber cuánto dura uno normal.`;
   const real = t.real != null && t.normal != null
     ? `<p class="time-real">${ico("historial")}<span>Este ordeño duró <b>${fmtDur(t.real)}</b>: ${fmtExtra(t.real - t.normal)} frente a lo normal.</span></p>` : "";
-  const main = mainDelayEvent() ?? "alguna_anomalia", saving = t.eventos[main].ahorro_espera;
-  const queue = t.espera_maquina != null
-    ? `<p class="time-queue">${ico("robot")}<span>En ${esc(machineName(lastResult.maquina))} la espera estimada en la fila es de
-        ${fmtDur(t.espera_maquina)}${saving != null ? `; si todos los ordeños con ${esc(eventName(main).toLowerCase())} duraran lo
-        normal, bajaría unos ${fmtDur(saving)}` : ""}.</span></p>` : "";
   return `<h3 class="section-title">${ico("reloj")}Tiempo del ordeño</h3>
     <section class="time-card">
-      <p class="time-normal">${normal} Si ocurre un evento, suele tardar más:</p>
+      <p class="time-head">${head}</p>
+      ${walk}${real}
+      <p class="time-normal">${main ? "Otros eventos" : "Si ocurre un evento"}, el ordeño suele tardar:</p>
       <div class="delay-chart" aria-label="Minutos extra si ocurre cada evento">${rows}</div>
-      ${real}${queue}
-      <p class="hint">Retraso típico (mediana) de los ordeños con ese evento frente a los ordeños sin evento de la misma
-        vaca, medido en test (${fmtDate(t.periodo[0] + " 00:00").slice(0, 10)} a ${fmtDate(t.periodo[1] + " 00:00").slice(0, 10)},
-        ${t.ordenos_test.toLocaleString("es-MX")} ordeños; src/EVALUATION/duracion_por_evento.py). En promedio el retraso es
-        mayor porque algunos ordeños se alargan mucho: pasa el cursor sobre una barra para verlo.</p>
+      <p class="hint">Lo normal es la mediana de los últimos ${t.ordenos_normales} ordeños sin evento de la vaca. El atraso es
+        la mediana de los ordeños con ese evento en test (${fmtDate(t.periodo[0] + " 00:00").slice(0, 10)} a
+        ${fmtDate(t.periodo[1] + " 00:00").slice(0, 10)}, ${t.ordenos_test.toLocaleString("es-MX")} ordeños); pasa el cursor
+        sobre una barra para ver el promedio.</p>
     </section>`;
 }
+
+// Ficha de la máquina: carga en test, tasa de sangre y espera de las 3 máquinas.
+const factRow = (icon, name, value) => `<div class="fact"><dt>${ico(icon)}${esc(name)}</dt><dd>${value}</dd></div>`;
+function machineCard() {
+  const t = lastResult.tiempo, current = lastResult.maquina, m = t?.maquinas?.[current];
+  const rows = [
+    m && factRow("numero", "Ordeños al día", Math.round(m.ordenos_por_dia)),
+    m && factRow("grafica", "Ocupación", pct0(m.ocupacion)),
+    m && factRow("reloj", "Duración media del ordeño", fmtDur(m.duracion_media_min)),
+    factRow("gota", "Visitas con sangre (30 días)", esc(lastResult.sangre_maquina)),
+  ].filter(Boolean).join("");
+  const all = t?.maquinas ? Object.entries(t.maquinas).sort(([a], [b]) => machineName(a).localeCompare(machineName(b), "es", {numeric: true})) : [];
+  const max = Math.max(...all.map(([, x]) => x.espera_min));
+  const compare = all.length ? `<p class="fact-sub">Espera estimada en las 3 máquinas</p>
+    <div class="cmp">${all.map(([code, x]) => `<div class="cmp-row${code === current ? " is-current" : ""}">
+      <span>${esc(machineName(code))}</span>
+      <span class="delay-track"><span class="cmp-bar" style="width:${(100 * x.espera_min / max).toFixed(1)}%"></span></span>
+      <span class="delay-val">${fmtDur(x.espera_min)}</span></div>`).join("")}</div>` : "";
+  return `<section class="fact-card">
+    <h4>${ico("robot")}${esc(machineName(current))}</h4>
+    <dl>${rows}</dl>${compare}
+    ${m ? `<p class="hint">Ordeños al día, ocupación, duración y espera: periodo de test.</p>` : ""}
+  </section>`;
+}
+// Tarjeta de la vaca: se queda fija arriba mientras se recorre «Resultado» (position: sticky), con sus datos
+// principales antes del ordeño (ficha_vaca de app.py) y lo normal de su ordeño. Se pliega al tocar el nombre
+// (útil en teléfonos chicos) y recuerda si quedó plegada al predecir otra vez.
+const COW_LABELS = {
+  dias_en_leche: "En leche", dias_en_hato: "En el hato", estado_numero_de_ordeno: "Ordeño del día",
+  intervalo_horas: "Último ordeño", produccion_previa: "Leche anterior",
+};
+let cowOpen = true;
+function cowCard() {
+  const t = lastResult.tiempo;
+  const item = (icon, name, value) => `<div class="cow-item"><dt>${ico(icon)}${esc(name)}</dt><dd>${value}</dd></div>`;
+  const items = lastResult.ficha_vaca.map((v) => item(v.icono, COW_LABELS[v.variable] ?? v.nombre,
+    (v.variable === "intervalo_horas" ? "hace " : "") + esc(v.valor))).join("");
+  const normal = t?.normal != null ? item("reloj", "Ordeño normal", fmtDur(t.normal)) : "";
+  return `<details class="cow-card"${cowOpen ? " open" : ""}>
+    <summary aria-label="Datos de la vaca (tocar para plegar o desplegar)">
+      <span class="cow-name">${ico("vaca")}Vaca ${esc(cowName(lastResult.vaca))}</span>
+      <small>${fmtDate(lastResult.inicio)} · ${esc(machineName(lastResult.maquina))}</small>
+      ${ico("chevron", "cow-chevron")}</summary>
+    <dl>${items}${normal}</dl>
+  </details>`;
+}
+$("tab-graficas").addEventListener("toggle", (e) => { if (e.target.matches(".cow-card")) cowOpen = e.target.open; }, true);
 
 // Velocímetro (medio círculo): zonas normal / vigilar / alerta sobre 0-100 %, marca del umbral y aguja en
 // la probabilidad.
@@ -349,11 +450,15 @@ function renderCharts() {
   if (!lastResult) { $("tab-graficas").innerHTML = emptyState("Elige una vaca, captura la sesión y presiona <b>Predecir</b>."); return; }
   $("tab-graficas").innerHTML = `<p class="hint">Velocímetros de ${esc(info.modelo.nombre)}. Presiona <b>Por qué</b> bajo un
       velocímetro para ver lo que más pesó y qué revisar; pasa el cursor por un nombre subrayado para ver qué significa.</p>
+    ${cowCard()}
     ${verdict()}
+    ${timeSection()}
+    ${machineCard()}
+    <h3 class="section-title">${ico("diana")}Probabilidad de cada evento</h3>
     ${heroGauge()}
     <h3 class="section-title">Cada evento</h3>
-    ${smallGauges()}${gaugeLegend}
-    ${timeSection()}`;
+    ${smallGauges()}${gaugeLegend}`;
+  playWalk();
 }
 
 // Tooltip compartido: valor primero y después el contexto (textContent: los nombres vienen de datos).
